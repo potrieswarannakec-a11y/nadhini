@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Motors | Buy a Car</title>
+<meta name="description" content="Certified new and pre-owned cars. Rotate the car in 3D, pick a colour, calculate your EMI and book a test drive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --floor:#e4e8ec; --ink:#0f1c2e; --steel:#5b6b7d; --signal:#e8452c;
+  --paper:#f7f9fb; --sky:#cfe3f3; --white:#fff;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"Work Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 1.25rem}
+
+header{position:absolute;inset:0 0 auto 0;z-index:5}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0}
+.logo{font-family:var(--display);font-weight:900;font-size:1.8rem;text-decoration:none;letter-spacing:.01em}
+.logo b{color:var(--signal)}
+nav ul{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{color:var(--signal)}
+
+/* hero with 3D stage */
+.hero{position:relative;min-height:100vh;display:grid;align-items:center;
+  background:linear-gradient(180deg,var(--sky) 0%,#eef4f9 55%,var(--floor) 55%,var(--floor) 100%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:1rem;align-items:center;padding-top:5rem}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(3.2rem,8vw,6.4rem);line-height:.92;text-transform:uppercase}
+.hero p{max-width:26rem;margin:1.1rem 0 1.6rem;color:var(--steel)}
+.btn{display:inline-block;background:var(--signal);color:#fff;font:inherit;font-weight:700;text-decoration:none;
+  padding:.85rem 1.7rem;border:0;border-radius:6px;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#c93820;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);margin-left:.6rem}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+
+.stage{position:relative;height:min(62vh,540px);min-height:320px;cursor:grab;touch-action:pan-y}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.swatches{position:absolute;left:50%;bottom:-.2rem;transform:translateX(-50%);display:flex;gap:.7rem;align-items:center;
+  background:rgba(255,255,255,.85);padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.9rem}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--steel);cursor:pointer}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.hint{position:absolute;top:0;right:0;font-size:.85rem;color:var(--steel)}
+#nogl{display:none;position:absolute;inset:0;place-items:center;text-align:center;color:var(--steel)}
+
+section{padding:4.5rem 0}
+h2{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;text-transform:uppercase;margin-bottom:.6rem}
+.sub{color:var(--steel);max-width:34rem;margin-bottom:2.2rem}
+
+/* inventory cards with 3D tilt */
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.6rem;perspective:1000px}
+.car{background:var(--white);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,28,46,.12);
+  transform-style:preserve-3d;transition:transform .2s ease-out;will-change:transform}
+.shot{height:150px;display:grid;place-items:center;position:relative}
+.shot svg{width:78%;transform:translateZ(40px);filter:drop-shadow(0 14px 8px rgba(0,0,0,.25))}
+.car:nth-child(1) .shot{background:#d9e8f5}.car:nth-child(2) .shot{background:#f6dcd5}
+.car:nth-child(3) .shot{background:#dcebdd}.car:nth-child(4) .shot{background:#e6e1f2}
+.body{padding:1.1rem 1.2rem 1.3rem;transform:translateZ(20px)}
+.body h3{font-size:1.2rem}
+.meta{color:var(--steel);font-size:.92rem}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem}
+.price{font-family:var(--display);font-weight:900;font-size:1.7rem}
+.row a{font-weight:700;color:var(--signal)}
+
+.dark{background:var(--ink);color:var(--white)}
+.dark .sub{color:#aebccb}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.panel{background:#18283e;border-radius:14px;padding:1.6rem}
+label{display:block;font-weight:600;margin:.8rem 0 .25rem;font-size:.95rem}
+input[type=range]{width:100%;accent-color:var(--signal)}
+input[type=text],input[type=tel],select{width:100%;font:inherit;padding:.65rem .8rem;border-radius:8px;border:0;background:#fff;color:var(--ink)}
+.out{display:flex;justify-content:space-between;align-items:baseline;margin-top:1.2rem;padding-top:1rem;border-top:1px solid #34475f}
+.emi{font-family:var(--display);font-weight:900;font-size:2.6rem;color:#ff8a73}
+#ok{min-height:1.4em;margin-top:.8rem;font-weight:700;color:#8fe0a8}
+
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.6rem}
+.perks h3{margin-bottom:.2rem}.perks p{color:var(--steel)}
+
+footer{background:var(--floor);padding:1.6rem 0;text-align:center;color:var(--steel);font-size:.95rem}
+
+@media(max-width:820px){
+  .hero .wrap,.tools{grid-template-columns:1fr}
+  .hero{min-height:auto;padding-bottom:3rem}
+  header{position:relative;background:var(--sky)}
+  .hero .wrap{padding-top:1.5rem}
+  .btn.ghost{margin:.6rem 0 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">Apex<b>Motors</b></a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#cars">Cars</a></li><li><a href="#finance">EMI</a></li>
+      <li><a href="#why">Why us</a></li><li><a href="#drive">Test drive</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Find the one you'll love driving.</h1>
+        <p>Certified new and pre-owned cars with clear prices, easy finance and a test drive at your door.</p>
+        <a class="btn" href="#cars">Browse cars</a>
+        <a class="btn ghost" href="#drive">Book test drive</a>
+      </div>
+      <div class="stage" id="stage" aria-label="Interactive 3D car. Drag to rotate.">
+        <canvas id="gl"></canvas>
+        <div id="nogl"><p>3D view needs WebGL.<br>Please try a newer browser.</p></div>
+        <span class="hint">Drag to rotate</span>
+        <div class="swatches" role="group" aria-label="Car colour">
+          <span>Colour</span>
+          <button class="sw" style="background:#e8452c" data-c="#e8452c" aria-label="Red" aria-pressed="true"></button>
+          <button class="sw" style="background:#2563c9" data-c="#2563c9" aria-label="Blue" aria-pressed="false"></button>
+          <button class="sw" style="background:#f2f4f7" data-c="#f2f4f7" aria-label="White" aria-pressed="false"></button>
+          <button class="sw" style="background:#1d2430" data-c="#1d2430" aria-label="Black" aria-pressed="false"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="cars">
+    <div class="wrap">
+      <h2>Ready to drive</h2>
+      <p class="sub">Every car is inspected on 140 points. Hover a card to tilt it.</p>
+      <div class="cars" id="list"></div>
+    </div>
+  </section>
+
+  <section id="finance" class="dark">
+    <div class="wrap tools">
+      <div>
+        <h2>Know your EMI</h2>
+        <p class="sub">Move the sliders to see your monthly payment before you visit.</p>
+      </div>
+      <div class="panel">
+        <label for="amt">Loan amount: <b id="amtv"></b></label>
+        <input type="range" id="amt" min="200000" max="2500000" step="25000" value="800000">
+        <label for="rate">Interest rate: <b id="ratev"></b></label>
+        <input type="range" id="rate" min="7" max="15" step="0.25" value="9.5">
+        <label for="yrs">Tenure: <b id="yrsv"></b></label>
+        <input type="range" id="yrs" min="1" max="7" step="1" value="5">
+        <div class="out"><span>Monthly payment</span><span class="emi" id="emi"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <h2>Buy with confidence</h2>
+      <div class="perks" style="margin-top:1.6rem">
+        <div><h3>Inspected and certified</h3><p>140-point check with the report shared before you pay.</p></div>
+        <div><h3>Clear paperwork</h3><p>Verified RC, insurance and service history for every car.</p></div>
+        <div><h3>7-day return</h3><p>Not happy within 7 days or 500 km? Return it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="drive" class="dark">
+    <div class="wrap tools">
+      <div>
+        <h2>Book a test drive</h2>
+        <p class="sub">Pick a car and leave your number. We call back within the hour during store timings.</p>
+      </div>
+      <form class="panel" id="form">
+        <label for="nm">Your name</label><input type="text" id="nm" required>
+        <label for="ph">Phone number</label><input type="tel" id="ph" required pattern="[0-9+ ]{8,15}">
+        <label for="cs">Car</label>
+        <select id="cs"></select>
+        <button class="btn" type="submit" style="margin-top:1.2rem;width:100%">Book test drive</button>
+        <p id="ok" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">© <span id="yr"></span> Apex Motors. Your address, your town. +91 00000 00000</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- inventory ---------- */
+var CARS=[
+ {n:"Compact Hatch 1.2",m:"2022 · Petrol · 18,400 km",p:"₹5.9 L",c:"#2563c9"},
+ {n:"City Sedan VX",m:"2021 · Diesel · 32,100 km",p:"₹8.4 L",c:"#e8452c"},
+ {n:"Urban SUV Turbo",m:"2023 · Petrol · 9,800 km",p:"₹12.7 L",c:"#2f8f4e"},
+ {n:"Family MPV 7-seat",m:"2020 · Diesel · 48,600 km",p:"₹9.9 L",c:"#6b4fb3"}
+];
+function carSvg(col){
+  return '<svg viewBox="0 0 220 90" aria-hidden="true"><path d="M8 62 L12 46 Q30 40 58 36 L82 14 Q86 10 94 10 L142 10 Q150 10 156 16 L176 36 Q200 40 210 50 L212 62 Z" fill="'+col+'"/>'+
+  '<path d="M88 16 L142 16 L166 36 L68 36 Z" fill="#1d2b3d" opacity=".85"/>'+
+  '<circle cx="56" cy="64" r="15" fill="#111"/><circle cx="56" cy="64" r="7" fill="#c9d1da"/>'+
+  '<circle cx="164" cy="64" r="15" fill="#111"/><circle cx="164" cy="64" r="7" fill="#c9d1da"/></svg>';
+}
+var list=document.getElementById('list'), sel=document.getElementById('cs');
+CARS.forEach(function(c){
+  list.insertAdjacentHTML('beforeend',
+   '<article class="car"><div class="shot">'+carSvg(c.c)+'</div><div class="body"><h3>'+c.n+'</h3><p class="meta">'+c.m+
+   '</p><div class="row"><span class="price">'+c.p+'</span><a href="#drive" data-car="'+c.n+'">Test drive</a></div></div></article>');
+  sel.insertAdjacentHTML('beforeend','<option>'+c.n+'</option>');
+});
+list.addEventListener('click',function(e){var a=e.target.closest('a[data-car]');if(a)sel.value=a.dataset.car;});
+
+/* card tilt */
+document.querySelectorAll('.car').forEach(function(card){
+  card.addEventListener('pointermove',function(e){
+    var r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform='rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg) translateZ(8px)';
+  });
+  card.addEventListener('pointerleave',function(){card.style.transform='';});
+});
+
+/* ---------- EMI ---------- */
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function emi(){
+  var P=+amt.value,r=+rate.value/1200,n=+yrs.value*12;
+  var v=P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  amtv.textContent=inr(P);ratev.textContent=rate.value+'%';yrsv.textContent=yrs.value+(yrs.value==1?' year':' years');
+  document.getElementById('emi').textContent=inr(v);
+}
+['amt','rate','yrs'].forEach(function(i){document.getElementById(i).addEventListener('input',emi);});
+emi();
+
+/* ---------- form + footer ---------- */
+document.getElementById('yr').textContent=new Date().getFullYear();
+document.getElementById('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('ok').textContent='Booked: '+sel.value+'. We will call you soon.';
+  this.reset();
+});
+
+/* ---------- 3D car (three.js) ---------- */
+(function(){
+  var stage=document.getElementById('stage'),canvas=document.getElementById('gl');
+  if(!window.THREE){document.getElementById('nogl').style.display='grid';return;}
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});}
+  catch(err){document.getElementById('nogl').style.display='grid';return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;
+
+  var scene=new THREE.Scene();
+  var cam=new THREE.PerspectiveCamera(32,1,.1,100);
+  cam.position.set(0,2.2,9);cam.lookAt(0,.7,0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa7b5,.9));
+  var sun=new THREE.DirectionalLight(0xffffff,.9);
+  sun.position.set(4,8,5);sun.castShadow=true;scene.add(sun);
+
+  var rig=new THREE.Group();scene.add(rig);
+
+  /* turntable */
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,.12,64),new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.5}));
+  disc.position.y=-.06;disc.receiveShadow=true;rig.add(disc);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.04,8,96),new THREE.MeshBasicMaterial({color:0xe8452c}));
+  ring.rotation.x=Math.PI/2;rig.add(ring);
+
+  /* body from side profile */
+  function ext(pts,depth,bevel){
+    var s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);
+    for(var i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
+    var g=new THREE.ExtrudeGeometry(s,{depth:depth,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3});
+    g.translate(0,0,-depth/2);return g;
+  }
+  var bodyMat=new THREE.MeshStandardMaterial({color:0xe8452c,metalness:.55,roughness:.28});
+  var car=new THREE.Group();car.position.y=.05;rig.add(car);
+
+  var body=new THREE.Mesh(ext([[-2.2,.4],[-2.2,.78],[-1.6,.88],[-.75,.92],[-.25,1.32],[.9,1.32],[1.5,.92],[2.1,.82],[2.2,.55],[2.2,.4]],1.7,.05),bodyMat);
+  body.castShadow=true;car.add(body);
+
+  var glass=new THREE.Mesh(ext([[-.6,.97],[-.28,1.24],[.88,1.24],[1.28,.97]],1.78,0),
+    new THREE.MeshStandardMaterial({color:0x13202f,metalness:.9,roughness:.08}));
+  car.add(glass);
+
+  var wheelGeo=new THREE.CylinderGeometry(.42,.42,.3,28),
+      tyre=new THREE.MeshStandardMaterial({color:0x15181c,roughness:.9}),
+      rim=new THREE.MeshStandardMaterial({color:0xd0d6dd,metalness:.9,roughness:.2}),
+      rimGeo=new THREE.CylinderGeometry(.24,.24,.32,20);
+  [[-1.35,.95],[-1.35,-.95],[1.4,.95],[1.4,-.95]].forEach(function(p){
+    var w=new THREE.Group();
+    var t=new THREE.Mesh(wheelGeo,tyre),r=new THREE.Mesh(rimGeo,rim);
+    t.rotation.x=r.rotation.x=Math.PI/2;t.castShadow=true;
+    w.add(t);w.add(r);w.position.set(p[0],.42,p[1]);car.add(w);
+    w.userData.spin=true;
+  });
+
+  function lamp(x,z,color,em){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.34),new THREE.MeshStandardMaterial({color:color,emissive:em,emissiveIntensity:1.2}));
+    m.position.set(x,.68,z);car.add(m);
+  }
+  lamp(2.24,.58,0xfff4c2,0xffe28a);lamp(2.24,-.58,0xfff4c2,0xffe28a);
+  lamp(-2.24,.58,0xff3b30,0xff1a10);lamp(-2.24,-.58,0xff3b30,0xff1a10);
+
+  /* colour swatches */
+  document.querySelectorAll('.sw').forEach(function(b){
+    b.addEventListener('click',function(){
+      bodyMat.color.set(b.dataset.c);
+      document.querySelectorAll('.sw').forEach(function(o){o.setAttribute('aria-pressed',o===b);});
+    });
+  });
+
+  /* drag to rotate + auto spin */
+  var rot=-.6,vel=.004,drag=false,lx=0,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stage.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener('pointerup',function(){drag=false;});
+  stage.addEventListener('pointermove',function(e){if(!drag)return;var d=e.clientX-lx;lx=e.clientX;rot+=d*.01;vel=d*.0008;});
+
+  function size(){
+    var w=stage.clientWidth,h=stage.clientHeight;
+    renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  }
+  addEventListener('resize',size);size();
+
+  function frame(){
+    if(!drag&&!reduce){rot+=vel;vel+=(.004-vel)*.02;}
+    rig.rotation.y=rot;
+    car.children.forEach(function(c){if(c.userData.spin)c.children[0].rotation.y+=0;});
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
